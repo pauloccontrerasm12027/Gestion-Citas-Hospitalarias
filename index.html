@@ -1,1 +1,1398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casos en Gestión — Citas Hospitalarias</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f3f5f8;
+      color: #1e293b;
+      line-height: 1.4;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    button, input, select { font-family: inherit; }
+    .hidden { display: none !important; }
 
+    /* BARRA SUPERIOR OSCURA */
+    .top-header {
+      background-color: #0b1320;
+      color: #ffffff;
+      border-bottom: 1px solid #1e293b;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .header-inner {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background-color: #1e3a8a;
+      border: 1px solid #3b82f6;
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+    .brand-subtitle {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 1px;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-secure {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background-color: #064e3b;
+      border: 1px solid #10b981;
+      color: #6ee7b7;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .dot-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #34d399;
+      display: inline-block;
+    }
+    .btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn-blue { background-color: #1d4ed8; color: #ffffff; }
+    .btn-blue:hover { background-color: #2563eb; }
+    .btn-teal { background-color: #0d9488; color: #ffffff; }
+    .btn-teal:hover { background-color: #0f766e; }
+    .btn-dark { background-color: #1e293b; border-color: #475569; color: #ffffff; }
+    .btn-dark:hover { background-color: #334155; }
+    .btn-light { background-color: #ffffff; border-color: #cbd5e1; color: #334155; }
+    .btn-light:hover { background-color: #f8fafc; }
+
+    /* CONTENEDOR PRINCIPAL */
+    .main-container {
+      max-width: 1560px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 24px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+    .panel {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 15px 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    /* PANEL SUPERIOR: REGLAS ACTIVAS + 5 KPI PASTEL */
+    .top-panel-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .rules-col {
+      flex: 1 1 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .rules-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .tag-reglas {
+      background-color: #dbeafe;
+      color: #1e40af;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    /* 5 RECUADROS KPI DE COLORES */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(100px, 1fr));
+      gap: 10px;
+      flex: 0 1 560px;
+    }
+    @media (max-width: 768px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); flex: 1 1 100%; }
+    }
+    .kpi-card {
+      border-radius: 11px;
+      padding: 12px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border: 1px solid #e2e8f0;
+    }
+    .kpi-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-val {
+      font-size: 21px;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.75;
+    }
+    .kpi-gray { background-color: #f8fafc; border-color: #e2e8f0; color: #0f172a; }
+    .kpi-gray .kpi-label { color: #475569; }
+    .kpi-yellow { background-color: #fefce8; border-color: #fde047; color: #a16207; }
+    .kpi-yellow .kpi-label { color: #854d0e; }
+    .kpi-green { background-color: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+    .kpi-green .kpi-label { color: #065f46; }
+    .kpi-orange { background-color: #fff7ed; border-color: #fdba74; color: #c2410c; }
+    .kpi-orange .kpi-label { color: #9a3412; }
+    .kpi-blue { background-color: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .kpi-blue .kpi-label { color: #1e40af; }
+
+    /* ZONA DE CARGA DIRECTA DEL ARCHIVO */
+    .drop-banner {
+      border: 2px dashed #93c5fd;
+      background-color: #f8fafc;
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .drop-banner:hover {
+      border-color: #1d4ed8;
+      background-color: #eff6ff;
+    }
+
+    /* PANEL DE FILTROS GEOGRÁFICOS: REGIONALES + INSTITUCIÓN + CUPS/SERVICIO */
+    .geo-filter-panel {
+      background: linear-gradient(to right, #f8fafc, #eff6ff);
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .regional-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .filter-section-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #1e3a8a;
+      margin-right: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .reg-btn {
+      padding: 6px 13px;
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
+      background-color: #ffffff;
+      color: #1e293b;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+    .reg-btn:hover {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+    }
+    .reg-btn.active {
+      background-color: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+    .reg-pill-count {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background-color: #e2e8f0;
+      color: #0f172a;
+    }
+    .reg-btn.active .reg-pill-count {
+      background-color: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    .cascading-selects-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .select-group label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    .geo-select {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #94a3b8;
+      background-color: #ffffff;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+    .geo-select:focus {
+      border-color: #1d4ed8;
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15);
+    }
+
+    /* TARJETAS DE INSTITUCIÓN */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .section-sub {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .search-input {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 12px;
+      width: 240px;
+      outline: none;
+      background-color: #ffffff;
+    }
+    .search-input:focus {
+      border-color: #0d9488;
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.15);
+    }
+    .ips-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 1200px) { .ips-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 768px) { .ips-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 500px) { .ips-grid { grid-template-columns: 1fr; } }
+
+    .ips-card {
+      border: 1.5px dashed #10b981;
+      border-radius: 12px;
+      background-color: #ecfdf5;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .ips-card:hover {
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
+      transform: translateY(-1px);
+    }
+    .ips-card.selected-filter {
+      border: 2px solid #065f46;
+      background-color: #d1fae5;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+    .ips-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .city-badge {
+      background-color: #d1fae5;
+      color: #065f46;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .count-pill {
+      background-color: #059669;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .ips-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.3;
+      min-height: 34px;
+    }
+    .ips-footer-pill {
+      margin-top: 10px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background-color: #ffffff;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* CHIPS DE SERVICIO SOLICITADO / CUPS */
+    .chips-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .chips-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background-color: #f8fafc;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-align: left;
+    }
+    .chip-btn:hover { background-color: #eff6ff; border-color: #93c5fd; }
+    .chip-btn.active {
+      background-color: #1e3a8a;
+      border-color: #1e3a8a;
+      color: #ffffff;
+    }
+    .chip-count {
+      background-color: rgba(0, 0, 0, 0.08);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* TABLAS CON BANNERS DE COLOR */
+    .table-panel {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .banner-green {
+      background-color: #065f46;
+      color: #ffffff;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .banner-blue {
+      background-color: #1e3a8a;
+      color: #ffffff;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .banner-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .banner-sub {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+    .banner-badge {
+      background-color: rgba(255, 255, 255, 0.2);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 8px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th {
+      padding: 9px 11px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    .th-green { background-color: #f0fdf4; color: #065f46; }
+    .th-blue { background-color: #eff6ff; color: #1e3a8a; }
+    td {
+      padding: 9px 11px;
+      font-size: 11.5px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #334155;
+      vertical-align: top;
+    }
+    tr:hover td { background-color: #f8fafc; }
+    .day-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .day-crit { background-color: #ffe4e6; color: #9f1239; border-color: #fecdd3; }
+    .day-warn { background-color: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .day-ok { background-color: #dbeafe; color: #1e40af; border-color: #bfdbfe; }
+    .cups-pill {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .esp-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background-color: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      font-weight: 700;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #b45309;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR OSCURA -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-box">
+        <div class="brand-icon">CH</div>
+        <div>
+          <div class="brand-title">Analizador de Casos en Gestión — Citas Hospitalarias</div>
+          <div class="brand-subtitle">Control de Pacientes en Trámite: Regional, Institución, CUPS, Servicio Solicitado y Días de Espera</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="badge-secure">
+          <span class="dot-pulse"></span>
+          100% Local · Cero Exposición
+        </div>
+
+        <a href="https://pauloccontrerasm12027.github.io/Remisiones-Reg-Bucaramanga/" target="_blank" class="btn btn-dark" title="Abrir tablero de Remisiones">⇄ Ir a Remisiones</a>
+        <button class="btn btn-dark" onclick="togglePrivacyMode()" id="btnPrivacy">Ocultar Nombres</button>
+        <button class="btn btn-blue" onclick="document.getElementById('globalExcelInput').click()">Subir Archivo Excel</button>
+        <button class="btn btn-teal" onclick="exportReport()">Exportar Excel (3 Hojas)</button>
+        <button class="btn btn-dark" onclick="clearAllData()">Limpiar Todo</button>
+
+        <input type="file" id="globalExcelInput" accept=".xlsx,.xls,.csv" multiple class="hidden" onchange="handleGlobalFiles(this.files)" />
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main-container">
+
+    <!-- PANEL 1: REGLAS ACTIVAS + 5 KPI PASTEL -->
+    <section class="panel">
+      <div class="top-panel-grid">
+        <div class="rules-col">
+          <div class="rules-header">
+            <span class="tag-reglas">CITAS HOSPITALARIAS</span>
+            <span style="font-size: 12px; color: #334155;">
+              Lectura automática (<code>FECHA</code>, <code>REGIONAL</code>, <code>HIGEA</code>, <code>INSTITUCION</code>, <code>CUPS</code>, <code>SERVICIO SOLICITADO</code>)
+            </span>
+            <select id="statusFilterMode" onchange="reprocessWithFilter()" style="padding: 3px 8px; border-radius: 6px; border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: 600;">
+              <option value="TRAMITE">Solo En Trámite / Pendientes</option>
+              <option value="TODOS">Mostrar Todos los Estados del Archivo</option>
+            </select>
+          </div>
+
+          <div id="dropZone" class="drop-banner" onclick="document.getElementById('globalExcelInput').click()">
+            <div>
+              <div style="font-size: 13px; font-weight: 700; color: #0f172a;">
+                📂 Haz clic aquí o arrastra tu archivo Excel de Citas Hospitalarias (.xlsx, .xls, .csv)
+              </div>
+              <div style="font-size: 11.5px; color: #475569; margin-top: 2px;">
+                Detecta: FECHA, REGIONAL, ESTADO, HIGEA, DOC, DOCUMENTO, NOMBRES Y APELLIDOS, EDAD, DIAGNOSTICO, INSTITUCION, CUPS y SERVICIO SOLICITADO.
+              </div>
+            </div>
+            <div onclick="event.stopPropagation()">
+              <span id="loadedFilesStatus" style="padding: 6px 10px; border-radius: 8px; background: #e2e8f0; color: #334155; font-size: 11.5px; font-weight: 700;">
+                Sin archivo cargado
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 TARJETAS KPI DE COLORES -->
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-gray">
+            <span class="kpi-label">INSTITUCIONES</span>
+            <div class="kpi-val" id="kpiIpsActive">0</div>
+          </div>
+          <div class="kpi-card kpi-yellow">
+            <span class="kpi-label">CITAS EN GESTIÓN</span>
+            <div class="kpi-val" id="kpiTotalPendientes">0</div>
+          </div>
+          <div class="kpi-card kpi-green">
+            <span class="kpi-label">CRÍTICOS (&ge;5D)</span>
+            <div class="kpi-val" id="kpiCriticos">0</div>
+          </div>
+          <div class="kpi-card kpi-orange">
+            <span class="kpi-label">ALERTA (3–4D)</span>
+            <div class="kpi-val" id="kpiAlerta">0</div>
+          </div>
+          <div class="kpi-card kpi-blue">
+            <span class="kpi-label">PROM. ESPERA</span>
+            <div class="kpi-val"><span id="kpiPromDias">0</span><span class="kpi-sub">d</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL DE FILTROS RÁPIDOS: REGIONALES + INSTITUCIÓN + SERVICIO/CUPS -->
+    <section class="geo-filter-panel">
+      <div class="regional-row">
+        <span class="filter-section-label">📍 Filtrar por Regional:</span>
+        <div id="regionalButtonsContainer" style="display: flex; flex-wrap: wrap; align-items: center; gap: 7px;">
+          <button class="reg-btn active" onclick="selectRegional(null)">
+            Todas las Regionales <span class="reg-pill-count">0</span>
+          </button>
+          <span style="font-size: 12px; color: #64748b; font-style: italic;">(Se cargarán automáticamente las regionales de tu archivo)</span>
+        </div>
+      </div>
+
+      <div class="cascading-selects-row">
+        <div class="select-group">
+          <label for="selectIpsFilter">🏥 Filtrar por Institución (Dónde está)</label>
+          <select id="selectIpsFilter" class="geo-select" onchange="onIpsSelectChange(this.value)">
+            <option value="">Todas las instituciones (0)</option>
+          </select>
+        </div>
+
+        <div class="select-group">
+          <label for="selectServiceFilter">🩺 Filtrar por Servicio Solicitado</label>
+          <select id="selectServiceFilter" class="geo-select" onchange="onServiceSelectChange(this.value)">
+            <option value="">Todos los servicios solicitados (0)</option>
+          </select>
+        </div>
+
+        <div class="select-group">
+          <label for="globalSearchInput">🔍 Buscar Paciente, Documento, Higea, CUPS o CIE-10</label>
+          <div style="display: flex; gap: 6px;">
+            <input type="text" id="globalSearchInput" class="search-input" style="width: 100%;" oninput="renderAll()" placeholder="Escribe nombre, cédula, consecutivo, CUPS..." />
+            <button id="btnClearFilters" class="btn btn-light hidden" style="color: #be123c; border-color: #fecdd3; background: #fff1f2; white-space: nowrap;" onclick="resetFilters()">✕ Limpiar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: TARJETAS POR INSTITUCIÓN -->
+    <section class="panel">
+      <div class="section-header">
+        <div>
+          <div class="section-title">¿Dónde están los pacientes? — Clasificación por Institución</div>
+          <div class="section-sub">Haz clic sobre cualquier clínica u hospital para filtrar sus solicitudes de citas hospitalarias.</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <input type="text" id="searchIpsInput" class="search-input" oninput="renderIpsGrid(getFilteredCases(true, false))" placeholder="Filtrar tarjeta de institución..." />
+          <button class="btn btn-light" id="btnToggleGrid" onclick="toggleIpsGrid()">Contraer</button>
+        </div>
+      </div>
+
+      <div id="ipsCardsContainer" class="ips-grid">
+        <div style="grid-column: 1 / -1; text-align: center; padding: 22px; color: #94a3b8; font-size: 12.5px; border: 1.5px dashed #cbd5e1; border-radius: 12px;">
+          Sube tu archivo Excel en el recuadro superior para clasificar automáticamente las instituciones donde están los pacientes.
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: ¿QUÉ SERVICIO / PROCEDIMIENTO SOLICITAN? -->
+    <section class="panel">
+      <div class="chips-bar">
+        <div class="chips-list">
+          <span style="font-size: 12.5px; font-weight: 700; color: #0f172a; margin-right: 4px;">¿Qué servicio solicitan? (Procedimientos / Consultas):</span>
+          <div id="specialtyChipsContainer" class="chips-list">
+            <span style="font-size: 12px; color: #94a3b8; font-style: italic;">Esperando carga de archivo...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUADRO 1: ALTA PRIORIDAD / CRÍTICOS (>= 3 DÍAS) -->
+    <section class="table-panel">
+      <div class="banner-green">
+        <div>
+          <span class="banner-title">CUADRO 1: CITAS HOSPITALARIAS CON MAYOR ESPERA (&ge; 3 DÍAS DESDE SOLICITUD)</span>
+          <span class="banner-badge" id="badgeCuadro1">0 casos</span>
+        </div>
+        <span class="banner-sub">GESTIÓN PRIORITARIA · ORDENADO POR MAYOR TIEMPO DE ESPERA</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="th-green">Días Espera</th>
+              <th class="th-green">Fecha</th>
+              <th class="th-green">Regional</th>
+              <th class="th-green">Higea / Consecutivo</th>
+              <th class="th-green">Institución (Dónde está)</th>
+              <th class="th-green">CUPS</th>
+              <th class="th-green">Servicio Solicitado</th>
+              <th class="th-green">Nombres y Apellidos</th>
+              <th class="th-green">Doc / Documento</th>
+              <th class="th-green">Edad</th>
+              <th class="th-green">Diagnóstico</th>
+              <th class="th-green">Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tableCuadro1Body">
+            <tr><td colspan="12" style="text-align: center; padding: 24px; color: #94a3b8;">Sube tu archivo Excel para visualizar los pacientes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CUADRO 2: RECIENTES (0 A 2 DÍAS) -->
+    <section class="table-panel">
+      <div class="banner-blue">
+        <div>
+          <span class="banner-title">CUADRO 2: CITAS HOSPITALARIAS RECIENTES (0 A 2 DÍAS DE ESPERA)</span>
+          <span class="banner-badge" id="badgeCuadro2">0 casos</span>
+        </div>
+        <span class="banner-sub">EN TRÁMITE ACTIVO · DETALLE COMPLETO</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="th-blue">Días Espera</th>
+              <th class="th-blue">Fecha</th>
+              <th class="th-blue">Regional</th>
+              <th class="th-blue">Higea / Consecutivo</th>
+              <th class="th-blue">Institución (Dónde está)</th>
+              <th class="th-blue">CUPS</th>
+              <th class="th-blue">Servicio Solicitado</th>
+              <th class="th-blue">Nombres y Apellidos</th>
+              <th class="th-blue">Doc / Documento</th>
+              <th class="th-blue">Edad</th>
+              <th class="th-blue">Diagnóstico</th>
+              <th class="th-blue">Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tableCuadro2Body">
+            <tr><td colspan="12" style="text-align: center; padding: 24px; color: #94a3b8;">Sube tu archivo Excel para visualizar los pacientes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    let rawRows = [];
+    let allValidCases = [];
+    let selectedRegional = null;
+    let selectedIps = null;
+    let selectedService = null;
+    let privacyMode = false;
+    let gridCollapsed = false;
+
+    const dropZone = document.getElementById('dropZone');
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.style.borderColor = '#1d4ed8';
+      dropZone.style.backgroundColor = '#eff6ff';
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.style.borderColor = '#93c5fd';
+      dropZone.style.backgroundColor = '#f8fafc';
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.style.borderColor = '#93c5fd';
+      dropZone.style.backgroundColor = '#f8fafc';
+      if (e.dataTransfer.files.length) {
+        handleGlobalFiles(e.dataTransfer.files);
+      }
+    });
+
+    function normalizeStr(str) {
+      return String(str || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    }
+
+    function getExactOrPartialCol(row, exactList, partialList = []) {
+      const keys = Object.keys(row);
+      for (const ex of exactList) {
+        const found = keys.find(k => normalizeStr(k).replace(/\s+/g, '') === ex);
+        if (found !== undefined && row[found] !== "") return row[found];
+      }
+      for (const pt of partialList) {
+        const found = keys.find(k => normalizeStr(k).replace(/\s+/g, '').includes(pt));
+        if (found !== undefined && row[found] !== "") return row[found];
+      }
+      return "";
+    }
+
+    function parseCsvFallback(text) {
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) return [];
+      const sep = lines[0].includes(';') ? ';' : ',';
+      const cols = lines[0].split(sep).map(c => c.replace(/^"|"$/g, '').trim());
+      return lines.slice(1).map(line => {
+        const vals = line.split(sep).map(v => v.replace(/^"|"$/g, '').trim());
+        const obj = {};
+        cols.forEach((c, i) => obj[c] = vals[i] || '');
+        return obj;
+      });
+    }
+
+    async function handleGlobalFiles(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      let loadedRows = [];
+      let fileNames = [];
+
+      for (const file of fileList) {
+        fileNames.push(file.name);
+        if (typeof XLSX !== 'undefined') {
+          const data = await file.arrayBuffer();
+          const wb = XLSX.read(data, { type: 'array', cellDates: true });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const json = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+          loadedRows = loadedRows.concat(json);
+        } else if (file.name.toLowerCase().endsWith('.csv')) {
+          const text = await file.text();
+          loadedRows = loadedRows.concat(parseCsvFallback(text));
+        } else {
+          alert("Tu red bloqueó la lectura directa de .xlsx. Guarda tu Excel como 'CSV (delimitado por comas)' y súbelo aquí.");
+          return;
+        }
+      }
+
+      if (loadedRows.length === 0) {
+        alert("El archivo no tiene filas de datos.");
+        return;
+      }
+
+      rawRows = loadedRows;
+      const statusEl = document.getElementById('loadedFilesStatus');
+      statusEl.textContent = `✓ ${fileNames.join(', ')} (${rawRows.length} filas)`;
+      statusEl.style.backgroundColor = '#dbeafe';
+      statusEl.style.color = '#1e40af';
+
+      selectedRegional = null;
+      selectedIps = null;
+      selectedService = null;
+      reprocessWithFilter();
+    }
+
+    function parseDaysWaiting(val) {
+      if (val === null || val === undefined || val === "") return 0;
+      if (typeof val === 'number' && val < 40000) return Math.max(0, Math.round(val));
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      let parsedDate = null;
+
+      if (val instanceof Date && !isNaN(val)) {
+        parsedDate = new Date(val);
+      } else if (typeof val === 'number' && val >= 40000) {
+        parsedDate = new Date(Math.round((val - 25569) * 86400 * 1000));
+      } else {
+        const str = String(val).trim();
+        const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+        const ymd = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+        if (ymd) {
+          parsedDate = new Date(parseInt(ymd[1], 10), parseInt(ymd[2], 10) - 1, parseInt(ymd[3], 10));
+        } else if (dmy) {
+          let year = parseInt(dmy[3], 10);
+          if (year < 100) year += 2000;
+          parsedDate = new Date(year, parseInt(dmy[2], 10) - 1, parseInt(dmy[1], 10));
+        } else {
+          const attempt = new Date(str);
+          if (!isNaN(attempt)) parsedDate = attempt;
+        }
+      }
+
+      if (parsedDate && !isNaN(parsedDate)) {
+        parsedDate.setHours(0, 0, 0, 0);
+        return Math.max(0, Math.floor((today - parsedDate) / (1000 * 60 * 60 * 24)));
+      }
+      return 0;
+    }
+
+    function formatDisplayDate(val) {
+      if (!val) return "—";
+      if (val instanceof Date && !isNaN(val)) return val.toLocaleDateString('es-CO');
+      if (typeof val === 'number' && val >= 40000) {
+        return new Date(Math.round((val - 25569) * 86400 * 1000)).toLocaleDateString('es-CO');
+      }
+      return String(val).trim();
+    }
+
+    function reprocessWithFilter() {
+      const mode = document.getElementById('statusFilterMode').value;
+      allValidCases = [];
+
+      rawRows.forEach((row) => {
+        const estadoRaw = String(getExactOrPartialCol(row, ['estado'], ['estado']) || 'EN TRAMITE').trim();
+        const estadoNorm = normalizeStr(estadoRaw);
+
+        if (mode === 'TRAMITE' && estadoRaw !== '') {
+          const isClosed = estadoNorm.includes('asignad') ||
+                           estadoNorm.includes('cumplid') ||
+                           estadoNorm.includes('realizad') ||
+                           estadoNorm.includes('cancelad') ||
+                           estadoNorm.includes('cerrad') ||
+                           estadoNorm.includes('egres') ||
+                           estadoNorm.includes('anulad');
+          if (isClosed) return;
+        }
+
+        const fechaRaw = getExactOrPartialCol(row, ['fecha'], ['fecha']);
+        const regional = String(getExactOrPartialCol(row, ['regional'], ['regional']) || 'SIN REGIONAL').trim();
+        const higea = String(getExactOrPartialCol(row, ['higea', 'consecutivo'], ['higea', 'consecutivo']) || '—').trim();
+        const tipoDoc = String(getExactOrPartialCol(row, ['doc', 'tipodoc', 'tipodocumento'], []) || '').trim();
+        const documento = String(getExactOrPartialCol(row, ['documento', 'numerodocumento'], ['documento', 'cedula']) || '—').trim();
+        const nombres = String(getExactOrPartialCol(row, ['nombresyapellidos', 'nombre', 'paciente'], ['nombre', 'paciente']) || 'Sin Nombre').trim();
+        const edad = String(getExactOrPartialCol(row, ['edad'], ['edad']) || '—').trim();
+        const diagnostico = String(getExactOrPartialCol(row, ['diagnostico'], ['diagnostico', 'cie']) || '—').trim();
+        const institucion = String(getExactOrPartialCol(row, ['institucion', 'ips'], ['institucion', 'ips']) || 'Institución No Especificada').trim();
+        const cups = String(getExactOrPartialCol(row, ['cups', 'codigocups'], ['cups']) || '—').trim();
+        const servicio = String(getExactOrPartialCol(row, ['serviciosolicitado', 'servicio'], ['servicio']) || 'Sin Servicio Especificado').trim();
+
+        const dias = parseDaysWaiting(fechaRaw);
+
+        allValidCases.push({
+          fechaTexto: formatDisplayDate(fechaRaw),
+          dias,
+          regional,
+          higea,
+          tipoDoc,
+          documento,
+          nombres,
+          edad,
+          diagnostico,
+          institucion,
+          cups,
+          servicio,
+          estado: estadoRaw
+        });
+      });
+
+      allValidCases.sort((a, b) => b.dias - a.dias);
+      renderAll();
+    }
+
+    function getFilteredCases(ignoreIps = false, ignoreService = false) {
+      const q = normalizeStr(document.getElementById('globalSearchInput').value);
+
+      return allValidCases.filter(c => {
+        if (selectedRegional && normalizeStr(c.regional) !== normalizeStr(selectedRegional)) return false;
+        if (!ignoreIps && selectedIps && normalizeStr(c.institucion) !== normalizeStr(selectedIps)) return false;
+        if (!ignoreService && selectedService && c.servicio !== selectedService) return false;
+        if (q) {
+          const text = normalizeStr(`${c.regional} ${c.higea} ${c.institucion} ${c.cups} ${c.servicio} ${c.nombres} ${c.documento} ${c.diagnostico}`);
+          if (!text.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderAll() {
+      renderRegionalButtons();
+      renderCascadingDropdowns();
+
+      const currentFiltered = getFilteredCases(false, false);
+      updateKpis(currentFiltered);
+      renderIpsGrid(getFilteredCases(true, false));
+      renderSpecialtyChips(getFilteredCases(false, true));
+      renderTables(currentFiltered);
+
+      const hasAnyFilter = Boolean(selectedRegional || selectedIps || selectedService || document.getElementById('globalSearchInput').value.trim());
+      document.getElementById('btnClearFilters').classList.toggle('hidden', !hasAnyFilter);
+    }
+
+    function renderRegionalButtons() {
+      const container = document.getElementById('regionalButtonsContainer');
+      if (allValidCases.length === 0) {
+        container.innerHTML = `
+          <button class="reg-btn active" onclick="selectRegional(null)">
+            Todas las Regionales <span class="reg-pill-count">0</span>
+          </button>
+          <span style="font-size: 12px; color: #64748b; font-style: italic;">(Se mostrarán aquí las regionales al subir tu archivo)</span>
+        `;
+        return;
+      }
+
+      const regMap = {};
+      allValidCases.forEach(c => {
+        const key = c.regional || 'SIN REGIONAL';
+        regMap[key] = (regMap[key] || 0) + 1;
+      });
+
+      const sortedRegionals = Object.entries(regMap).sort((a, b) => b[1] - a[1]);
+
+      let html = `
+        <button class="reg-btn ${!selectedRegional ? 'active' : ''}" onclick="selectRegional(null)">
+          Todas las Regionales <span class="reg-pill-count">${allValidCases.length}</span>
+        </button>
+      `;
+
+      sortedRegionals.forEach(([regName, count]) => {
+        const isActive = selectedRegional && normalizeStr(selectedRegional) === normalizeStr(regName);
+        html += `
+          <button class="reg-btn ${isActive ? 'active' : ''}" onclick="selectRegional('${regName.replace(/'/g, "\\'")}')">
+            ${regName} <span class="reg-pill-count">${count}</span>
+          </button>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderCascadingDropdowns() {
+      const ipsSelect = document.getElementById('selectIpsFilter');
+      const serviceSelect = document.getElementById('selectServiceFilter');
+
+      const casesInRegional = allValidCases.filter(c =>
+        !selectedRegional || normalizeStr(c.regional) === normalizeStr(selectedRegional)
+      );
+
+      const ipsCounts = {};
+      casesInRegional.forEach(c => {
+        ipsCounts[c.institucion] = (ipsCounts[c.institucion] || 0) + 1;
+      });
+      const sortedIps = Object.entries(ipsCounts).sort((a, b) => b[1] - a[1]);
+
+      ipsSelect.innerHTML = `<option value="">Todas las instituciones (${casesInRegional.length})</option>` +
+        sortedIps.map(([ips, count]) => {
+          const sel = selectedIps && normalizeStr(selectedIps) === normalizeStr(ips) ? 'selected' : '';
+          return `<option value="${ips.replace(/"/g, '&quot;')}" ${sel}>${ips} (${count})</option>`;
+        }).join('');
+
+      const casesInIps = casesInRegional.filter(c =>
+        !selectedIps || normalizeStr(c.institucion) === normalizeStr(selectedIps)
+      );
+
+      const servCounts = {};
+      casesInIps.forEach(c => {
+        servCounts[c.servicio] = (servCounts[c.servicio] || 0) + 1;
+      });
+      const sortedServs = Object.entries(servCounts).sort((a, b) => b[1] - a[1]);
+
+      serviceSelect.innerHTML = `<option value="">Todos los servicios solicitados (${casesInIps.length})</option>` +
+        sortedServs.map(([srv, count]) => {
+          const sel = selectedService === srv ? 'selected' : '';
+          return `<option value="${srv.replace(/"/g, '&quot;')}" ${sel}>${srv} (${count})</option>`;
+        }).join('');
+    }
+
+    function selectRegional(regName) {
+      selectedRegional = (selectedRegional && regName && normalizeStr(selectedRegional) === normalizeStr(regName)) ? null : regName;
+      selectedIps = null;
+      selectedService = null;
+      renderAll();
+    }
+
+    function onIpsSelectChange(val) {
+      selectedIps = val || null;
+      selectedService = null;
+      renderAll();
+    }
+
+    function onServiceSelectChange(val) {
+      selectedService = val || null;
+      renderAll();
+    }
+
+    function updateKpis(list) {
+      const ipsSet = new Set(list.map(c => normalizeStr(c.institucion)));
+      const criticos = list.filter(c => c.dias >= 5).length;
+      const alerta = list.filter(c => c.dias >= 3 && c.dias <= 4).length;
+      const sumDias = list.reduce((acc, c) => acc + c.dias, 0);
+
+      document.getElementById('kpiIpsActive').textContent = ipsSet.size;
+      document.getElementById('kpiTotalPendientes').textContent = list.length;
+      document.getElementById('kpiCriticos').textContent = criticos;
+      document.getElementById('kpiAlerta').textContent = alerta;
+      document.getElementById('kpiPromDias').textContent = list.length ? (sumDias / list.length).toFixed(1) : '0';
+    }
+
+    function renderIpsGrid(baseList) {
+      const container = document.getElementById('ipsCardsContainer');
+      const search = normalizeStr(document.getElementById('searchIpsInput').value);
+
+      if (allValidCases.length === 0) {
+        container.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 22px; color: #94a3b8; font-size: 12.5px; border: 1.5px dashed #cbd5e1; border-radius: 12px;">
+            Sube tu archivo Excel en el recuadro superior para clasificar automáticamente las instituciones donde están los pacientes.
+          </div>`;
+        return;
+      }
+
+      const ipsMap = {};
+      baseList.forEach(c => {
+        const key = normalizeStr(c.institucion);
+        if (!ipsMap[key]) {
+          ipsMap[key] = {
+            name: c.institucion,
+            regional: c.regional || 'REGIONAL',
+            count: 0,
+            maxDias: 0
+          };
+        }
+        ipsMap[key].count++;
+        ipsMap[key].maxDias = Math.max(ipsMap[key].maxDias, c.dias);
+      });
+
+      let list = Object.values(ipsMap).sort((a, b) => b.count - a.count);
+      if (search) {
+        list = list.filter(item =>
+          normalizeStr(item.name).includes(search) || normalizeStr(item.regional).includes(search)
+        );
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 20px; color: #94a3b8; font-size: 12px;">No hay instituciones que coincidan con los filtros seleccionados.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(ips => {
+        const isSelected = selectedIps && normalizeStr(selectedIps) === normalizeStr(ips.name);
+        return `
+          <div onclick="toggleIpsCard('${ips.name.replace(/'/g, "\\'")}')" class="ips-card ${isSelected ? 'selected-filter' : ''}">
+            <div>
+              <div class="ips-card-top">
+                <span class="city-badge">${ips.regional}</span>
+                <span class="count-pill">${ips.count} ${ips.count === 1 ? 'cita' : 'citas'}</span>
+              </div>
+              <div class="ips-name" title="${ips.name}">${ips.name}</div>
+            </div>
+            <div class="ips-footer-pill">
+              <span>Máx. espera: <strong>${ips.maxDias}d</strong></span>
+              <span>${isSelected ? '✓ Filtrado' : 'Ver citas →'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSpecialtyChips(baseList) {
+      const container = document.getElementById('specialtyChipsContainer');
+      if (allValidCases.length === 0) {
+        container.innerHTML = `<span style="font-size: 12px; color: #94a3b8; font-style: italic;">Esperando carga de archivo...</span>`;
+        return;
+      }
+
+      const map = {};
+      baseList.forEach(c => {
+        map[c.servicio] = (map[c.servicio] || 0) + 1;
+      });
+
+      const sorted = Object.entries(map).sort((a, b) => b[1] - a[1]);
+      if (sorted.length === 0) {
+        container.innerHTML = `<span style="font-size: 12px; color: #94a3b8;">Sin servicios en este filtro.</span>`;
+        return;
+      }
+
+      container.innerHTML = sorted.map(([serv, count]) => {
+        const active = selectedService === serv;
+        return `
+          <button onclick="toggleServiceFilter('${serv.replace(/'/g, "\\'")}')" class="chip-btn ${active ? 'active' : ''}">
+            <span>${serv}</span>
+            <span class="chip-count">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderTables(filtered) {
+      const criticosList = filtered.filter(c => c.dias >= 3);
+      const recientesList = filtered.filter(c => c.dias < 3);
+
+      document.getElementById('badgeCuadro1').textContent = `${criticosList.length} casos`;
+      document.getElementById('badgeCuadro2').textContent = `${recientesList.length} casos`;
+
+      document.getElementById('tableCuadro1Body').innerHTML = buildRowsHtml(criticosList, 'No hay citas hospitalarias con 3 o más días de espera en esta selección.');
+      document.getElementById('tableCuadro2Body').innerHTML = buildRowsHtml(recientesList, 'No hay citas recientes (0 a 2 días) en esta selección.');
+    }
+
+    function buildRowsHtml(list, emptyMsg) {
+      if (list.length === 0) {
+        return `<tr><td colspan="12" style="text-align: center; padding: 24px; color: #94a3b8;">${emptyMsg}</td></tr>`;
+      }
+      return list.map(c => {
+        const pillClass = c.dias >= 5 ? 'day-crit' : c.dias >= 3 ? 'day-warn' : 'day-ok';
+        const pacName = privacyMode
+          ? c.nombres.split(' ').map(w => w[0] + '***').join(' ')
+          : c.nombres;
+        const pacDoc = (privacyMode && c.documento !== '—')
+          ? '****' + c.documento.slice(-4)
+          : c.documento;
+
+        const fullDoc = [c.tipoDoc, pacDoc].filter(Boolean).join(' ');
+
+        return `
+          <tr>
+            <td><span class="day-pill ${pillClass}">${c.dias} ${c.dias === 1 ? 'día' : 'días'}</span></td>
+            <td style="white-space: nowrap; color: #64748b;">${c.fechaTexto}</td>
+            <td style="font-weight: 600; color: #1e3a8a; white-space: nowrap;">${c.regional}</td>
+            <td style="font-weight: 700; white-space: nowrap; font-size: 11px;">${c.higea}</td>
+            <td style="font-weight: 700; color: #0f172a;">${c.institucion}</td>
+            <td style="white-space: nowrap;"><span class="cups-pill">${c.cups}</span></td>
+            <td><span class="esp-pill">${c.servicio}</span></td>
+            <td style="font-weight: 600; color: #0f172a;">${pacName}</td>
+            <td style="font-family: monospace; white-space: nowrap;">${fullDoc}</td>
+            <td style="white-space: nowrap; font-size: 11px;">${c.edad}</td>
+            <td style="max-width: 220px;">${c.diagnostico}</td>
+            <td><span class="status-pill">${c.estado}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleIpsCard(ipsName) {
+      selectedIps = (selectedIps && normalizeStr(selectedIps) === normalizeStr(ipsName)) ? null : ipsName;
+      renderAll();
+    }
+
+    function toggleServiceFilter(serv) {
+      selectedService = (selectedService === serv) ? null : serv;
+      renderAll();
+    }
+
+    function resetFilters() {
+      selectedRegional = null;
+      selectedIps = null;
+      selectedService = null;
+      document.getElementById('globalSearchInput').value = '';
+      document.getElementById('searchIpsInput').value = '';
+      renderAll();
+    }
+
+    function togglePrivacyMode() {
+      privacyMode = !privacyMode;
+      document.getElementById('btnPrivacy').textContent = privacyMode ? 'Mostrar Nombres' : 'Ocultar Nombres';
+      renderAll();
+    }
+
+    function toggleIpsGrid() {
+      gridCollapsed = !gridCollapsed;
+      document.getElementById('ipsCardsContainer').classList.toggle('hidden', gridCollapsed);
+      document.getElementById('btnToggleGrid').textContent = gridCollapsed ? 'Expandir' : 'Contraer';
+    }
+
+    function clearAllData() {
+      rawRows = [];
+      allValidCases = [];
+      selectedRegional = null;
+      selectedIps = null;
+      selectedService = null;
+      document.getElementById('globalExcelInput').value = '';
+      const statusEl = document.getElementById('loadedFilesStatus');
+      statusEl.textContent = 'Sin archivo cargado';
+      statusEl.style.backgroundColor = '#e2e8f0';
+      statusEl.style.color = '#334155';
+      renderAll();
+    }
+
+    function exportReport() {
+      const currentList = getFilteredCases(false, false);
+      if (currentList.length === 0) {
+        alert("No hay datos filtrados para exportar. Sube tu archivo Excel primero.");
+        return;
+      }
+      if (typeof XLSX === 'undefined') {
+        alert("Tu red bloqueó la exportación .xlsx, pero puedes usar Ctrl+P para guardar como PDF.");
+        return;
+      }
+
+      const detalle = currentList.map(c => ({
+        "Días Espera": c.dias,
+        "FECHA": c.fechaTexto,
+        "REGIONAL": c.regional,
+        "ESTADO": c.estado,
+        "HIGEA": c.higea,
+        "DOC": c.tipoDoc,
+        "DOCUMENTO": c.documento,
+        "NOMBRES Y APELLIDOS": c.nombres,
+        "EDAD": c.edad,
+        "DIAGNOSTICO": c.diagnostico,
+        "INSTITUCION": c.institucion,
+        "CUPS": c.cups,
+        "SERVICIO SOLICITADO": c.servicio
+      }));
+
+      const porIps = {};
+      currentList.forEach(c => {
+        if (!porIps[c.institucion]) {
+          porIps[c.institucion] = { "REGIONAL": c.regional, "INSTITUCION": c.institucion, "Total Citas": 0, "Críticos (>=5d)": 0, "Máx. Días Espera": 0 };
+        }
+        porIps[c.institucion]["Total Citas"]++;
+        if (c.dias >= 5) porIps[c.institucion]["Críticos (>=5d)"]++;
+        porIps[c.institucion]["Máx. Días Espera"] = Math.max(porIps[c.institucion]["Máx. Días Espera"], c.dias);
+      });
+
+      const porServ = {};
+      currentList.forEach(c => {
+        const key = `${c.cups} - ${c.servicio}`;
+        if (!porServ[key]) {
+          porServ[key] = { "CUPS": c.cups, "SERVICIO SOLICITADO": c.servicio, "Total Citas": 0, "Críticos (>=5d)": 0, "Máx. Días Espera": 0 };
+        }
+        porServ[key]["Total Citas"]++;
+        if (c.dias >= 5) porServ[key]["Críticos (>=5d)"]++;
+        porServ[key]["Máx. Días Espera"] = Math.max(porServ[key]["Máx. Días Espera"], c.dias);
+      });
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detalle), "Detalle_Citas");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(Object.values(porIps).sort((a, b) => b["Total Citas"] - a["Total Citas"])), "Por_Institucion");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(Object.values(porServ).sort((a, b) => b["Total Citas"] - a["Total Citas"])), "Por_Servicio_CUPS");
+      XLSX.writeFile(wb, `Gestion_Citas_Hospitalarias_${selectedRegional || 'Regionales'}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    }
+  </script>
+</body>
+</html>
