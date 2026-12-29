@@ -6,6 +6,28 @@
   <title>Casos en Gestión — Citas Hospitalarias</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
+    :root {
+      /* PALETA EXCLUSIVA DE AZULES (DE OSCURO A CLARO) — ESTILO IA */
+      --blue-950: #020b1a;
+      --blue-900: #051630;
+      --blue-850: #08234a;
+      --blue-800: #0a2e63;
+      --blue-700: #0c448f;
+      --blue-600: #0066cc;
+      --blue-500: #0284ff;
+      --blue-400: #38bdf8;
+      --blue-300: #7dd3fc;
+      --blue-200: #bae6fd;
+      --blue-100: #e0f2fe;
+      --blue-50:  #f0f9ff;
+      --surface:  rgba(255, 255, 255, 0.94);
+      --border:   #b9d7f5;
+      --text-main: #062140;
+      --text-muted: #3b6088;
+      --glow-blue: 0 0 18px rgba(56, 189, 248, 0.38);
+      --shadow-card: 0 8px 24px rgba(5, 22, 48, 0.08);
+    }
+
     *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
@@ -13,8 +35,8 @@
     }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: #f3f5f8;
-      color: #1e293b;
+      background: radial-gradient(circle at 15% 0%, #dceeff 0%, #eaf3fc 42%, #f4f9ff 100%);
+      color: var(--text-main);
       line-height: 1.4;
       min-height: 100vh;
       display: flex;
@@ -23,24 +45,35 @@
     button, input, select { font-family: inherit; }
     .hidden { display: none !important; }
 
-    /* BARRA SUPERIOR OSCURA */
+    /* BARRA SUPERIOR FUTURISTA AZUL PROFUNDO */
     .top-header {
-      background-color: #0b1320;
+      background: linear-gradient(125deg, var(--blue-950) 0%, var(--blue-850) 50%, var(--blue-700) 100%);
       color: #ffffff;
-      border-bottom: 1px solid #1e293b;
+      border-bottom: 2px solid var(--blue-400);
+      box-shadow: 0 6px 24px rgba(2, 11, 26, 0.38);
       position: sticky;
       top: 0;
       z-index: 30;
+      overflow: hidden;
+    }
+    .top-header::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 82% 25%, rgba(56, 189, 248, 0.2), transparent 45%);
+      pointer-events: none;
     }
     .header-inner {
       max-width: 1560px;
       margin: 0 auto;
-      padding: 12px 24px;
+      padding: 13px 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
+      position: relative;
+      z-index: 1;
     }
     .brand-box {
       display: flex;
@@ -48,28 +81,29 @@
       gap: 14px;
     }
     .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background-color: #1e3a8a;
-      border: 1px solid #3b82f6;
-      color: #93c5fd;
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--blue-500), var(--blue-300));
+      border: 1px solid var(--blue-200);
+      color: var(--blue-950);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
-      font-weight: 800;
+      font-size: 18px;
+      font-weight: 900;
       flex-shrink: 0;
+      box-shadow: var(--glow-blue);
     }
     .brand-title {
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 17px;
+      font-weight: 800;
       color: #ffffff;
-      letter-spacing: -0.01em;
+      letter-spacing: 0.1px;
     }
     .brand-subtitle {
       font-size: 12px;
-      color: #94a3b8;
+      color: var(--blue-200);
       margin-top: 1px;
     }
     .header-actions {
@@ -84,62 +118,124 @@
       gap: 7px;
       padding: 6px 13px;
       border-radius: 999px;
-      background-color: #064e3b;
-      border: 1px solid #10b981;
-      color: #6ee7b7;
+      background-color: rgba(56, 189, 248, 0.16);
+      border: 1px solid var(--blue-300);
+      color: var(--blue-100);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
     }
     .dot-pulse {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background-color: #34d399;
+      background-color: var(--blue-300);
+      box-shadow: 0 0 8px var(--blue-300);
       display: inline-block;
     }
+    .user-logo-badge {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding-left: 12px;
+      border-left: 1px solid rgba(186, 230, 253, 0.3);
+    }
+    .user-logo-badge span {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--blue-50);
+      line-height: 1.25;
+      text-align: right;
+    }
+    .user-logo-wrap {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--blue-300);
+      box-shadow: var(--glow-blue);
+      background: var(--blue-900);
+      flex-shrink: 0;
+    }
+    .user-logo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.22);
+      display: block;
+    }
+
     .btn {
       padding: 7px 14px;
       border-radius: 8px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       border: 1px solid transparent;
-      transition: all 0.15s ease;
+      transition: all 0.2s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
       text-decoration: none;
     }
-    .btn-blue { background-color: #1d4ed8; color: #ffffff; }
-    .btn-blue:hover { background-color: #2563eb; }
-    .btn-teal { background-color: #0d9488; color: #ffffff; }
-    .btn-teal:hover { background-color: #0f766e; }
-    .btn-dark { background-color: #1e293b; border-color: #475569; color: #ffffff; }
-    .btn-dark:hover { background-color: #334155; }
-    .btn-light { background-color: #ffffff; border-color: #cbd5e1; color: #334155; }
-    .btn-light:hover { background-color: #f8fafc; }
+    .btn-blue {
+      background: linear-gradient(135deg, var(--blue-600), var(--blue-400));
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(2, 132, 255, 0.32);
+    }
+    .btn-blue:hover {
+      background: linear-gradient(135deg, var(--blue-700), var(--blue-500));
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(2, 132, 255, 0.45);
+    }
+    .btn-teal {
+      background: linear-gradient(135deg, var(--blue-800), var(--blue-500));
+      border-color: var(--blue-300);
+      color: #ffffff;
+    }
+    .btn-teal:hover {
+      background: linear-gradient(135deg, var(--blue-700), var(--blue-400));
+      transform: translateY(-1px);
+      box-shadow: var(--glow-blue);
+    }
+    .btn-dark {
+      background: rgba(5, 22, 48, 0.6);
+      border-color: var(--blue-400);
+      color: var(--blue-100);
+    }
+    .btn-dark:hover {
+      background: var(--blue-700);
+      color: #ffffff;
+    }
+    .btn-light {
+      background-color: #ffffff;
+      border-color: var(--blue-300);
+      color: var(--blue-900);
+    }
+    .btn-light:hover { background-color: var(--blue-100); }
 
     /* CONTENEDOR PRINCIPAL */
     .main-container {
       max-width: 1560px;
       width: 100%;
       margin: 0 auto;
-      padding: 16px 24px 32px;
+      padding: 18px 24px 32px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 15px;
       flex: 1;
     }
     .panel {
-      background-color: #ffffff;
-      border: 1px solid #e2e8f0;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 15px 18px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(8px);
     }
 
-    /* PANEL SUPERIOR: REGLAS ACTIVAS + 5 KPI PASTEL */
+    /* PANEL SUPERIOR: REGLAS ACTIVAS + 5 KPI EN DEGRADADO AZUL IA */
     .top-panel-grid {
       display: flex;
       flex-wrap: wrap;
@@ -151,7 +247,7 @@
       flex: 1 1 560px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
     }
     .rules-header {
       display: flex;
@@ -160,90 +256,92 @@
       gap: 10px;
     }
     .tag-reglas {
-      background-color: #dbeafe;
-      color: #1e40af;
+      background: linear-gradient(135deg, var(--blue-900), var(--blue-700));
+      border: 1px solid var(--blue-400);
+      color: var(--blue-50);
       font-size: 11px;
       font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 6px;
-      letter-spacing: 0.03em;
+      padding: 4px 11px;
+      border-radius: 7px;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
     }
 
-    /* 5 RECUADROS KPI DE COLORES */
+    /* 5 RECUADROS KPI DE AZUL OSCURO A CLARO */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(100px, 1fr));
+      grid-template-columns: repeat(5, minmax(105px, 1fr));
       gap: 10px;
-      flex: 0 1 560px;
+      flex: 0 1 580px;
     }
     @media (max-width: 768px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); flex: 1 1 100%; }
     }
     .kpi-card {
-      border-radius: 11px;
+      border-radius: 12px;
       padding: 12px 8px;
       text-align: center;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      border: 1px solid #e2e8f0;
+      color: #ffffff;
+      box-shadow: 0 5px 15px rgba(5, 22, 48, 0.2);
+      border: 1px solid var(--blue-300);
     }
     .kpi-label {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
+      color: var(--blue-100);
     }
     .kpi-val {
-      font-size: 21px;
-      font-weight: 800;
+      font-size: 22px;
+      font-weight: 900;
       margin-top: 3px;
+      color: #ffffff;
     }
     .kpi-sub {
       font-size: 12px;
-      font-weight: 600;
-      opacity: 0.75;
+      font-weight: 700;
+      opacity: 0.85;
     }
-    .kpi-gray { background-color: #f8fafc; border-color: #e2e8f0; color: #0f172a; }
-    .kpi-gray .kpi-label { color: #475569; }
-    .kpi-yellow { background-color: #fefce8; border-color: #fde047; color: #a16207; }
-    .kpi-yellow .kpi-label { color: #854d0e; }
-    .kpi-green { background-color: #ecfdf5; border-color: #6ee7b7; color: #047857; }
-    .kpi-green .kpi-label { color: #065f46; }
-    .kpi-orange { background-color: #fff7ed; border-color: #fdba74; color: #c2410c; }
-    .kpi-orange .kpi-label { color: #9a3412; }
-    .kpi-blue { background-color: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
-    .kpi-blue .kpi-label { color: #1e40af; }
+    .kpi-k1 { background: linear-gradient(145deg, var(--blue-950), var(--blue-850)); border-color: var(--blue-500); }
+    .kpi-k2 { background: linear-gradient(145deg, var(--blue-850), var(--blue-700)); border-color: var(--blue-400); }
+    .kpi-k3 { background: linear-gradient(145deg, var(--blue-800), var(--blue-600)); border-color: var(--blue-300); }
+    .kpi-k4 { background: linear-gradient(145deg, var(--blue-700), var(--blue-500)); border-color: var(--blue-200); }
+    .kpi-k5 { background: linear-gradient(145deg, var(--blue-600), var(--blue-400)); border-color: var(--blue-100); }
 
     /* ZONA DE CARGA DIRECTA DEL ARCHIVO */
     .drop-banner {
-      border: 2px dashed #93c5fd;
-      background-color: #f8fafc;
+      border: 2px dashed var(--blue-400);
+      background: linear-gradient(135deg, var(--blue-50) 0%, #dceeff 100%);
       border-radius: 12px;
-      padding: 12px 16px;
+      padding: 13px 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.2s ease;
     }
     .drop-banner:hover {
-      border-color: #1d4ed8;
-      background-color: #eff6ff;
+      border-color: var(--blue-600);
+      background: linear-gradient(135deg, #dff0ff 0%, #c6e5ff 100%);
+      box-shadow: var(--glow-blue);
     }
 
     /* PANEL DE FILTROS GEOGRÁFICOS: REGIONALES + INSTITUCIÓN + CUPS/SERVICIO */
     .geo-filter-panel {
-      background: linear-gradient(to right, #f8fafc, #eff6ff);
-      border: 1px solid #bfdbfe;
+      background: linear-gradient(125deg, #ffffff 0%, var(--blue-50) 55%, #dceeff 100%);
+      border: 1px solid var(--blue-300);
       border-radius: 14px;
-      padding: 14px 18px;
+      padding: 15px 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      box-shadow: var(--shadow-card);
     }
     .regional-row {
       display: flex;
@@ -256,7 +354,7 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.03em;
-      color: #1e3a8a;
+      color: var(--blue-900);
       margin-right: 4px;
       display: inline-flex;
       align-items: center;
@@ -265,9 +363,9 @@
     .reg-btn {
       padding: 6px 13px;
       border-radius: 9px;
-      border: 1.5px solid #cbd5e1;
+      border: 1.5px solid var(--blue-300);
       background-color: #ffffff;
-      color: #1e293b;
+      color: var(--blue-900);
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -277,25 +375,25 @@
       transition: all 0.15s ease;
     }
     .reg-btn:hover {
-      border-color: #2563eb;
-      background-color: #eff6ff;
+      border-color: var(--blue-500);
+      background-color: var(--blue-100);
     }
     .reg-btn.active {
-      background-color: #1d4ed8;
-      border-color: #1d4ed8;
+      background: linear-gradient(135deg, var(--blue-900), var(--blue-600));
+      border-color: var(--blue-400);
       color: #ffffff;
-      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+      box-shadow: 0 3px 10px rgba(2, 132, 255, 0.25);
     }
     .reg-pill-count {
       padding: 1px 7px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 800;
-      background-color: #e2e8f0;
-      color: #0f172a;
+      background-color: var(--blue-100);
+      color: var(--blue-900);
     }
     .reg-btn.active .reg-pill-count {
-      background-color: rgba(255, 255, 255, 0.25);
+      background-color: rgba(255, 255, 255, 0.24);
       color: #ffffff;
     }
 
@@ -304,34 +402,34 @@
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 12px;
       padding-top: 10px;
-      border-top: 1px dashed #cbd5e1;
+      border-top: 1px dashed var(--blue-300);
     }
     .select-group label {
       display: block;
       font-size: 10.5px;
       font-weight: 800;
       text-transform: uppercase;
-      color: #475569;
+      color: var(--blue-800);
       margin-bottom: 4px;
     }
     .geo-select {
       width: 100%;
-      padding: 7px 10px;
+      padding: 8px 10px;
       border-radius: 8px;
-      border: 1px solid #94a3b8;
+      border: 1px solid var(--blue-300);
       background-color: #ffffff;
-      color: #0f172a;
+      color: var(--blue-950);
       font-size: 12px;
       font-weight: 600;
       outline: none;
       cursor: pointer;
     }
     .geo-select:focus {
-      border-color: #1d4ed8;
-      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15);
+      border-color: var(--blue-500);
+      box-shadow: 0 0 0 3px rgba(2, 132, 255, 0.16);
     }
 
-    /* TARJETAS DE INSTITUCIÓN */
+    /* TARJETAS DE INSTITUCIÓN EN GAMA AZUL */
     .section-header {
       display: flex;
       flex-wrap: wrap;
@@ -342,26 +440,28 @@
     }
     .section-title {
       font-size: 15px;
-      font-weight: 700;
-      color: #0f172a;
+      font-weight: 800;
+      color: var(--blue-900);
     }
     .section-sub {
       font-size: 12px;
-      color: #64748b;
+      color: var(--text-muted);
       margin-top: 2px;
     }
     .search-input {
       padding: 7px 12px;
       border-radius: 8px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--blue-300);
       font-size: 12px;
       width: 240px;
       outline: none;
       background-color: #ffffff;
+      color: var(--blue-950);
+      font-weight: 600;
     }
     .search-input:focus {
-      border-color: #0d9488;
-      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.15);
+      border-color: var(--blue-500);
+      box-shadow: 0 0 0 3px rgba(2, 132, 255, 0.15);
     }
     .ips-grid {
       display: grid;
@@ -373,24 +473,35 @@
     @media (max-width: 500px) { .ips-grid { grid-template-columns: 1fr; } }
 
     .ips-card {
-      border: 1.5px dashed #10b981;
+      border: 1.5px solid var(--blue-300);
+      border-left: 5px solid var(--blue-600);
       border-radius: 12px;
-      background-color: #ecfdf5;
+      background: linear-gradient(155deg, #ffffff 0%, var(--blue-50) 100%);
       padding: 13px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: all 0.18s ease;
     }
     .ips-card:hover {
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
-      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(2, 132, 255, 0.18);
+      border-color: var(--blue-400);
+      transform: translateY(-2px);
     }
     .ips-card.selected-filter {
-      border: 2px solid #065f46;
-      background-color: #d1fae5;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+      background: linear-gradient(135deg, var(--blue-900), var(--blue-600));
+      border-color: var(--blue-300);
+      box-shadow: var(--glow-blue);
+    }
+    .ips-card.selected-filter .ips-name,
+    .ips-card.selected-filter .city-badge { color: #ffffff; }
+    .ips-card.selected-filter .city-badge { background-color: rgba(255, 255, 255, 0.2); }
+    .ips-card.selected-filter .count-pill { background-color: var(--blue-300); color: var(--blue-950); }
+    .ips-card.selected-filter .ips-footer-pill {
+      background-color: rgba(255, 255, 255, 0.14);
+      border-color: rgba(186, 230, 253, 0.4);
+      color: #ffffff;
     }
     .ips-card-top {
       display: flex;
@@ -400,17 +511,17 @@
       margin-bottom: 6px;
     }
     .city-badge {
-      background-color: #d1fae5;
-      color: #065f46;
+      background-color: var(--blue-100);
+      color: var(--blue-850);
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       padding: 2px 7px;
       border-radius: 5px;
       text-transform: uppercase;
       letter-spacing: 0.03em;
     }
     .count-pill {
-      background-color: #059669;
+      background: linear-gradient(135deg, var(--blue-800), var(--blue-500));
       color: #ffffff;
       font-size: 10px;
       font-weight: 800;
@@ -420,8 +531,8 @@
     }
     .ips-name {
       font-size: 12.5px;
-      font-weight: 700;
-      color: #0f172a;
+      font-weight: 800;
+      color: var(--blue-950);
       line-height: 1.3;
       min-height: 34px;
     }
@@ -430,10 +541,10 @@
       padding: 6px 10px;
       border-radius: 8px;
       background-color: #ffffff;
-      border: 1px solid #a7f3d0;
-      color: #065f46;
+      border: 1px solid var(--blue-200);
+      color: var(--blue-800);
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -456,9 +567,9 @@
     .chip-btn {
       padding: 5px 10px;
       border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background-color: #f8fafc;
-      color: #334155;
+      border: 1px solid var(--blue-300);
+      background-color: #ffffff;
+      color: var(--blue-900);
       font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
@@ -467,33 +578,38 @@
       gap: 6px;
       text-align: left;
     }
-    .chip-btn:hover { background-color: #eff6ff; border-color: #93c5fd; }
+    .chip-btn:hover { background-color: var(--blue-100); border-color: var(--blue-500); }
     .chip-btn.active {
-      background-color: #1e3a8a;
-      border-color: #1e3a8a;
+      background: linear-gradient(135deg, var(--blue-850), var(--blue-500));
+      border-color: var(--blue-300);
       color: #ffffff;
     }
     .chip-count {
-      background-color: rgba(0, 0, 0, 0.08);
+      background-color: rgba(12, 68, 143, 0.12);
       padding: 1px 6px;
       border-radius: 5px;
       font-size: 11px;
       font-weight: 800;
       flex-shrink: 0;
     }
+    .chip-btn.active .chip-count {
+      background-color: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
 
-    /* TABLAS CON BANNERS DE COLOR */
+    /* TABLAS CON BANNERS DE COLOR AZUL */
     .table-panel {
       background-color: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
+      border: 1px solid var(--blue-300);
+      border-radius: 13px;
       overflow: hidden;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      box-shadow: var(--shadow-card);
     }
     .banner-green {
-      background-color: #065f46;
+      background: linear-gradient(90deg, var(--blue-950) 0%, var(--blue-800) 100%);
+      border-bottom: 2px solid var(--blue-400);
       color: #ffffff;
-      padding: 10px 16px;
+      padding: 11px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -501,9 +617,10 @@
       gap: 8px;
     }
     .banner-blue {
-      background-color: #1e3a8a;
+      background: linear-gradient(90deg, var(--blue-800) 0%, var(--blue-500) 100%);
+      border-bottom: 2px solid var(--blue-200);
       color: #ffffff;
-      padding: 10px 16px;
+      padding: 11px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -521,14 +638,15 @@
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      opacity: 0.85;
+      color: var(--blue-100);
     }
     .banner-badge {
       background-color: rgba(255, 255, 255, 0.2);
-      padding: 2px 9px;
+      border: 1px solid rgba(186, 230, 253, 0.5);
+      padding: 2px 10px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       margin-left: 8px;
     }
     .table-wrap { overflow-x: auto; }
@@ -538,65 +656,66 @@
       text-align: left;
     }
     th {
-      padding: 9px 11px;
+      padding: 10px 11px;
       font-size: 10.5px;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.03em;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid var(--blue-200);
       white-space: nowrap;
     }
-    .th-green { background-color: #f0fdf4; color: #065f46; }
-    .th-blue { background-color: #eff6ff; color: #1e3a8a; }
+    .th-green { background-color: var(--blue-100); color: var(--blue-900); }
+    .th-blue  { background-color: var(--blue-50);  color: var(--blue-800); }
     td {
       padding: 9px 11px;
       font-size: 11.5px;
-      border-bottom: 1px solid #f1f5f9;
-      color: #334155;
+      border-bottom: 1px solid var(--blue-100);
+      color: var(--blue-950);
       vertical-align: top;
     }
-    tr:hover td { background-color: #f8fafc; }
+    tbody tr:nth-child(even) td { background-color: var(--blue-50); }
+    tr:hover td { background-color: var(--blue-100); }
     .day-pill {
       display: inline-block;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 800;
       border: 1px solid transparent;
       white-space: nowrap;
     }
-    .day-crit { background-color: #ffe4e6; color: #9f1239; border-color: #fecdd3; }
-    .day-warn { background-color: #fef3c7; color: #92400e; border-color: #fde68a; }
-    .day-ok { background-color: #dbeafe; color: #1e40af; border-color: #bfdbfe; }
+    .day-crit { background-color: var(--blue-950); color: #ffffff; border-color: var(--blue-400); }
+    .day-warn { background-color: var(--blue-700); color: #ffffff; }
+    .day-ok   { background-color: var(--blue-100); color: var(--blue-900); border-color: var(--blue-300); }
     .cups-pill {
       display: inline-block;
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: 5px;
-      background-color: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1d4ed8;
+      background-color: var(--blue-100);
+      border: 1px solid var(--blue-300);
+      color: var(--blue-800);
       font-family: monospace;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 11px;
     }
     .esp-pill {
       display: inline-block;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 6px;
-      background-color: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      color: #0f172a;
+      background-color: var(--blue-50);
+      border: 1px solid var(--blue-300);
+      color: var(--blue-900);
       font-weight: 700;
     }
     .status-pill {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
-      background-color: #fffbeb;
-      border: 1px solid #fde68a;
-      color: #b45309;
+      background-color: var(--blue-100);
+      border: 1px solid var(--blue-400);
+      color: var(--blue-850);
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       white-space: nowrap;
     }
   </style>
@@ -626,6 +745,14 @@
         <button class="btn btn-teal" onclick="exportReport()">Exportar Excel (3 Hojas)</button>
         <button class="btn btn-dark" onclick="clearAllData()">Limpiar Todo</button>
 
+        <!-- TU LOGO EN LA ESQUINA SUPERIOR DERECHA -->
+        <div class="user-logo-badge">
+          <span>Paulo C. Contreras<br><small style="color:#bae6fd;">@PauloCesarContrerasMedina</small></span>
+          <div class="user-logo-wrap">
+            <img src="Logo.jpg" alt="Logo Paulo C Contreras" class="user-logo" onerror="this.parentElement.style.display='none'">
+          </div>
+        </div>
+
         <input type="file" id="globalExcelInput" accept=".xlsx,.xls,.csv" multiple class="hidden" onchange="handleGlobalFiles(this.files)" />
       </div>
     </div>
@@ -634,16 +761,16 @@
   <!-- CONTENIDO PRINCIPAL -->
   <main class="main-container">
 
-    <!-- PANEL 1: REGLAS ACTIVAS + 5 KPI PASTEL -->
+    <!-- PANEL 1: REGLAS ACTIVAS + 5 KPI EN DEGRADADO AZUL -->
     <section class="panel">
       <div class="top-panel-grid">
         <div class="rules-col">
           <div class="rules-header">
             <span class="tag-reglas">CITAS HOSPITALARIAS</span>
-            <span style="font-size: 12px; color: #334155;">
+            <span style="font-size: 12px; color: var(--text-muted);">
               Lectura automática (<code>FECHA</code>, <code>REGIONAL</code>, <code>HIGEA</code>, <code>INSTITUCION</code>, <code>CUPS</code>, <code>SERVICIO SOLICITADO</code>)
             </span>
-            <select id="statusFilterMode" onchange="reprocessWithFilter()" style="padding: 3px 8px; border-radius: 6px; border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: 600;">
+            <select id="statusFilterMode" onchange="reprocessWithFilter()" style="padding: 4px 9px; border-radius: 7px; border: 1px solid #38bdf8; background: #e0f2fe; color: #08234a; font-size: 12px; font-weight: 700;">
               <option value="TRAMITE">Solo En Trámite / Pendientes</option>
               <option value="TODOS">Mostrar Todos los Estados del Archivo</option>
             </select>
@@ -651,40 +778,40 @@
 
           <div id="dropZone" class="drop-banner" onclick="document.getElementById('globalExcelInput').click()">
             <div>
-              <div style="font-size: 13px; font-weight: 700; color: #0f172a;">
+              <div style="font-size: 13px; font-weight: 800; color: var(--blue-900);">
                 📂 Haz clic aquí o arrastra tu archivo Excel de Citas Hospitalarias (.xlsx, .xls, .csv)
               </div>
-              <div style="font-size: 11.5px; color: #475569; margin-top: 2px;">
+              <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
                 Detecta: FECHA, REGIONAL, ESTADO, HIGEA, DOC, DOCUMENTO, NOMBRES Y APELLIDOS, EDAD, DIAGNOSTICO, INSTITUCION, CUPS y SERVICIO SOLICITADO.
               </div>
             </div>
             <div onclick="event.stopPropagation()">
-              <span id="loadedFilesStatus" style="padding: 6px 10px; border-radius: 8px; background: #e2e8f0; color: #334155; font-size: 11.5px; font-weight: 700;">
+              <span id="loadedFilesStatus" style="padding: 6px 11px; border-radius: 8px; background: #e0f2fe; border: 1px solid #7dd3fc; color: #08234a; font-size: 11.5px; font-weight: 700;">
                 Sin archivo cargado
               </span>
             </div>
           </div>
         </div>
 
-        <!-- 5 TARJETAS KPI DE COLORES -->
+        <!-- 5 TARJETAS KPI EN DEGRADADO AZUL IA -->
         <div class="kpi-grid">
-          <div class="kpi-card kpi-gray">
+          <div class="kpi-card kpi-k1">
             <span class="kpi-label">INSTITUCIONES</span>
             <div class="kpi-val" id="kpiIpsActive">0</div>
           </div>
-          <div class="kpi-card kpi-yellow">
+          <div class="kpi-card kpi-k2">
             <span class="kpi-label">CITAS EN GESTIÓN</span>
             <div class="kpi-val" id="kpiTotalPendientes">0</div>
           </div>
-          <div class="kpi-card kpi-green">
+          <div class="kpi-card kpi-k3">
             <span class="kpi-label">CRÍTICOS (&ge;5D)</span>
             <div class="kpi-val" id="kpiCriticos">0</div>
           </div>
-          <div class="kpi-card kpi-orange">
+          <div class="kpi-card kpi-k4">
             <span class="kpi-label">ALERTA (3–4D)</span>
             <div class="kpi-val" id="kpiAlerta">0</div>
           </div>
-          <div class="kpi-card kpi-blue">
+          <div class="kpi-card kpi-k5">
             <span class="kpi-label">PROM. ESPERA</span>
             <div class="kpi-val"><span id="kpiPromDias">0</span><span class="kpi-sub">d</span></div>
           </div>
@@ -700,7 +827,7 @@
           <button class="reg-btn active" onclick="selectRegional(null)">
             Todas las Regionales <span class="reg-pill-count">0</span>
           </button>
-          <span style="font-size: 12px; color: #64748b; font-style: italic;">(Se cargarán automáticamente las regionales de tu archivo)</span>
+          <span style="font-size: 12px; color: var(--text-muted); font-style: italic;">(Se cargarán automáticamente las regionales de tu archivo)</span>
         </div>
       </div>
 
@@ -723,7 +850,7 @@
           <label for="globalSearchInput">🔍 Buscar Paciente, Documento, Higea, CUPS o CIE-10</label>
           <div style="display: flex; gap: 6px;">
             <input type="text" id="globalSearchInput" class="search-input" style="width: 100%;" oninput="renderAll()" placeholder="Escribe nombre, cédula, consecutivo, CUPS..." />
-            <button id="btnClearFilters" class="btn btn-light hidden" style="color: #be123c; border-color: #fecdd3; background: #fff1f2; white-space: nowrap;" onclick="resetFilters()">✕ Limpiar</button>
+            <button id="btnClearFilters" class="btn btn-light hidden" style="color: #08234a; border-color: #38bdf8; background: #e0f2fe; white-space: nowrap;" onclick="resetFilters()">✕ Limpiar</button>
           </div>
         </div>
       </div>
@@ -743,7 +870,7 @@
       </div>
 
       <div id="ipsCardsContainer" class="ips-grid">
-        <div style="grid-column: 1 / -1; text-align: center; padding: 22px; color: #94a3b8; font-size: 12.5px; border: 1.5px dashed #cbd5e1; border-radius: 12px;">
+        <div style="grid-column: 1 / -1; text-align: center; padding: 22px; color: var(--text-muted); font-size: 12.5px; border: 1.5px dashed var(--blue-300); border-radius: 12px; background: var(--blue-50);">
           Sube tu archivo Excel en el recuadro superior para clasificar automáticamente las instituciones donde están los pacientes.
         </div>
       </div>
@@ -753,9 +880,9 @@
     <section class="panel">
       <div class="chips-bar">
         <div class="chips-list">
-          <span style="font-size: 12.5px; font-weight: 700; color: #0f172a; margin-right: 4px;">¿Qué servicio solicitan? (Procedimientos / Consultas):</span>
+          <span style="font-size: 12.5px; font-weight: 800; color: var(--blue-900); margin-right: 4px;">¿Qué servicio solicitan? (Procedimientos / Consultas):</span>
           <div id="specialtyChipsContainer" class="chips-list">
-            <span style="font-size: 12px; color: #94a3b8; font-style: italic;">Esperando carga de archivo...</span>
+            <span style="font-size: 12px; color: var(--text-muted); font-style: italic;">Esperando carga de archivo...</span>
           </div>
         </div>
       </div>
@@ -789,7 +916,7 @@
             </tr>
           </thead>
           <tbody id="tableCuadro1Body">
-            <tr><td colspan="12" style="text-align: center; padding: 24px; color: #94a3b8;">Sube tu archivo Excel para visualizar los pacientes.</td></tr>
+            <tr><td colspan="12" style="text-align: center; padding: 24px; color: var(--text-muted);">Sube tu archivo Excel para visualizar los pacientes.</td></tr>
           </tbody>
         </table>
       </div>
@@ -823,7 +950,7 @@
             </tr>
           </thead>
           <tbody id="tableCuadro2Body">
-            <tr><td colspan="12" style="text-align: center; padding: 24px; color: #94a3b8;">Sube tu archivo Excel para visualizar los pacientes.</td></tr>
+            <tr><td colspan="12" style="text-align: center; padding: 24px; color: var(--text-muted);">Sube tu archivo Excel para visualizar los pacientes.</td></tr>
           </tbody>
         </table>
       </div>
@@ -843,17 +970,17 @@
     const dropZone = document.getElementById('dropZone');
     dropZone.addEventListener('dragover', (e) => {
       e.preventDefault();
-      dropZone.style.borderColor = '#1d4ed8';
-      dropZone.style.backgroundColor = '#eff6ff';
+      dropZone.style.borderColor = '#0066cc';
+      dropZone.style.background = 'linear-gradient(135deg, #dff0ff 0%, #c6e5ff 100%)';
     });
     dropZone.addEventListener('dragleave', () => {
-      dropZone.style.borderColor = '#93c5fd';
-      dropZone.style.backgroundColor = '#f8fafc';
+      dropZone.style.borderColor = '#38bdf8';
+      dropZone.style.background = 'linear-gradient(135deg, #f0f9ff 0%, #dceeff 100%)';
     });
     dropZone.addEventListener('drop', (e) => {
       e.preventDefault();
-      dropZone.style.borderColor = '#93c5fd';
-      dropZone.style.backgroundColor = '#f8fafc';
+      dropZone.style.borderColor = '#38bdf8';
+      dropZone.style.background = 'linear-gradient(135deg, #f0f9ff 0%, #dceeff 100%)';
       if (e.dataTransfer.files.length) {
         handleGlobalFiles(e.dataTransfer.files);
       }
@@ -919,8 +1046,9 @@
       rawRows = loadedRows;
       const statusEl = document.getElementById('loadedFilesStatus');
       statusEl.textContent = `✓ ${fileNames.join(', ')} (${rawRows.length} filas)`;
-      statusEl.style.backgroundColor = '#dbeafe';
-      statusEl.style.color = '#1e40af';
+      statusEl.style.backgroundColor = '#0a2e63';
+      statusEl.style.borderColor = '#38bdf8';
+      statusEl.style.color = '#ffffff';
 
       selectedRegional = null;
       selectedIps = null;
@@ -1062,7 +1190,7 @@
           <button class="reg-btn active" onclick="selectRegional(null)">
             Todas las Regionales <span class="reg-pill-count">0</span>
           </button>
-          <span style="font-size: 12px; color: #64748b; font-style: italic;">(Se mostrarán aquí las regionales al subir tu archivo)</span>
+          <span style="font-size: 12px; color: var(--text-muted); font-style: italic;">(Se mostrarán aquí las regionales al subir tu archivo)</span>
         `;
         return;
       }
@@ -1167,7 +1295,7 @@
 
       if (allValidCases.length === 0) {
         container.innerHTML = `
-          <div style="grid-column: 1 / -1; text-align: center; padding: 22px; color: #94a3b8; font-size: 12.5px; border: 1.5px dashed #cbd5e1; border-radius: 12px;">
+          <div style="grid-column: 1 / -1; text-align: center; padding: 22px; color: var(--text-muted); font-size: 12.5px; border: 1.5px dashed var(--blue-300); border-radius: 12px; background: var(--blue-50);">
             Sube tu archivo Excel en el recuadro superior para clasificar automáticamente las instituciones donde están los pacientes.
           </div>`;
         return;
@@ -1196,7 +1324,7 @@
       }
 
       if (list.length === 0) {
-        container.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 20px; color: #94a3b8; font-size: 12px;">No hay instituciones que coincidan con los filtros seleccionados.</div>`;
+        container.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 20px; color: var(--text-muted); font-size: 12px;">No hay instituciones que coincidan con los filtros seleccionados.</div>`;
         return;
       }
 
@@ -1223,7 +1351,7 @@
     function renderSpecialtyChips(baseList) {
       const container = document.getElementById('specialtyChipsContainer');
       if (allValidCases.length === 0) {
-        container.innerHTML = `<span style="font-size: 12px; color: #94a3b8; font-style: italic;">Esperando carga de archivo...</span>`;
+        container.innerHTML = `<span style="font-size: 12px; color: var(--text-muted); font-style: italic;">Esperando carga de archivo...</span>`;
         return;
       }
 
@@ -1234,7 +1362,7 @@
 
       const sorted = Object.entries(map).sort((a, b) => b[1] - a[1]);
       if (sorted.length === 0) {
-        container.innerHTML = `<span style="font-size: 12px; color: #94a3b8;">Sin servicios en este filtro.</span>`;
+        container.innerHTML = `<span style="font-size: 12px; color: var(--text-muted);">Sin servicios en este filtro.</span>`;
         return;
       }
 
@@ -1262,7 +1390,7 @@
 
     function buildRowsHtml(list, emptyMsg) {
       if (list.length === 0) {
-        return `<tr><td colspan="12" style="text-align: center; padding: 24px; color: #94a3b8;">${emptyMsg}</td></tr>`;
+        return `<tr><td colspan="12" style="text-align: center; padding: 24px; color: var(--text-muted);">${emptyMsg}</td></tr>`;
       }
       return list.map(c => {
         const pillClass = c.dias >= 5 ? 'day-crit' : c.dias >= 3 ? 'day-warn' : 'day-ok';
@@ -1278,13 +1406,13 @@
         return `
           <tr>
             <td><span class="day-pill ${pillClass}">${c.dias} ${c.dias === 1 ? 'día' : 'días'}</span></td>
-            <td style="white-space: nowrap; color: #64748b;">${c.fechaTexto}</td>
-            <td style="font-weight: 600; color: #1e3a8a; white-space: nowrap;">${c.regional}</td>
-            <td style="font-weight: 700; white-space: nowrap; font-size: 11px;">${c.higea}</td>
-            <td style="font-weight: 700; color: #0f172a;">${c.institucion}</td>
+            <td style="white-space: nowrap; color: var(--text-muted);">${c.fechaTexto}</td>
+            <td style="font-weight: 700; color: var(--blue-700); white-space: nowrap;">${c.regional}</td>
+            <td style="font-weight: 700; white-space: nowrap; font-size: 11px; color: var(--blue-900);">${c.higea}</td>
+            <td style="font-weight: 700; color: var(--blue-950);">${c.institucion}</td>
             <td style="white-space: nowrap;"><span class="cups-pill">${c.cups}</span></td>
             <td><span class="esp-pill">${c.servicio}</span></td>
-            <td style="font-weight: 600; color: #0f172a;">${pacName}</td>
+            <td style="font-weight: 600; color: var(--blue-950);">${pacName}</td>
             <td style="font-family: monospace; white-space: nowrap;">${fullDoc}</td>
             <td style="white-space: nowrap; font-size: 11px;">${c.edad}</td>
             <td style="max-width: 220px;">${c.diagnostico}</td>
@@ -1334,8 +1462,9 @@
       document.getElementById('globalExcelInput').value = '';
       const statusEl = document.getElementById('loadedFilesStatus');
       statusEl.textContent = 'Sin archivo cargado';
-      statusEl.style.backgroundColor = '#e2e8f0';
-      statusEl.style.color = '#334155';
+      statusEl.style.backgroundColor = '#e0f2fe';
+      statusEl.style.borderColor = '#7dd3fc';
+      statusEl.style.color = '#08234a';
       renderAll();
     }
 
